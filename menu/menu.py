@@ -90,3 +90,6 @@ class NewTowersMenu(Menu):
 
         self.update_size()
 
+    def get_button_cost(self, button_index):
+        return self.buttons[button_index].cost
+
