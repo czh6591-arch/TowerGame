@@ -24,9 +24,10 @@ fail_image = pygame.transform.scale(pygame.image.load(os.path.join("game_assets"
 # n arrays, where each item denotes count of enemies of specific type
 # type of enemies:
 waves = [
-    [2, 0, 0, 0],
-    [5, 0, 0, 0]
+    [5, 0, 0, 0],
+    [2, 0, 0, 0]
 ]
+enemies_types = ['boss', 'tiny', 'tiny', 'tiny']
 
 class Game:
 
@@ -50,24 +51,34 @@ class Game:
         self.paused = False
 
         self.selected_tower = None
+        self.tower_to_place = None
         self.play_pause_rect = None
         
         self.spawn_x_ticks = 30 # TODO extend by levels (easy, standard, hard)
 
         self.screen = pygame.display.set_mode([self.width, self.height])
         self.life_font = pygame.font.SysFont("comicsans", 50)
+        self.notification_font = pygame.font.SysFont("comicsans", 30)
 
         self.bg = pygame.transform.scale(pygame.image.load(os.path.join("game_assets", "bg.png")),
                                          (self.width, self.height))
 
         self.current_wave_enemies = waves[0]
-        self.enemies_types = ['tiny', 'tiny', 'tiny', 'tiny']
+        self.enemies_types = enemies_types
 
         self.playButton = button.PlayPauseButton(button_play_image, button_pause_image, (self.width * 0.04, self.height * 0.85))
         self.tower_menu = None  # to display menu on RMB on Tower
 
         self.new_towers_menu = menu.NewTowersMenu((self.width * 0.92, self.height * 0.68), tower_menu_image)
         self.win_or_lose = 0 # -1 lose, 0 running, 1 win
+
+        self.notification_text = None
+        self.notification_time = 0
+        self.notification_duration = 3000
+
+    def show_not_enough_money(self):
+        self.notification_text = "No enough money"
+        self.notification_time = pygame.time.get_ticks()
 
     def run(self):
         tick = 1
@@ -96,8 +107,6 @@ class Game:
                     for tower in self.towers: # check if clicked on one of the towers
                         if tower.clicked(pos):
                             self.selected_tower = tower
-                            if event.button == pygame.BUTTON_LEFT:
-                                mouse_dragging = True
 
                             if event.button == pygame.BUTTON_RIGHT:
                                 # not sure if this should be here at all, if shouldnt be handled by Tower.draw
@@ -112,18 +121,26 @@ class Game:
                             self.tower_menu = None #  remove menu after click
 
                      # handle new tower menu
-                    if self.new_towers_menu:
+                    if self.new_towers_menu and not self.tower_to_place:
                          new_tower = self.new_towers_menu.item_clicked(pos)
                          if new_tower:
-                             self.towers.append(new_tower.action(self)) # initialize new tower, inject game instance
+                             tower_instance = new_tower.action(self)
+                             if tower_instance:
+                                 self.tower_to_place = tower_instance
+                                 self.paused = True
 
-                if event.type == pygame.MOUSEMOTION and mouse_dragging and self.paused: # move tower only if paused
+                if event.type == pygame.MOUSEMOTION:
+                    if self.tower_to_place: # move tower to place with mouse
+                        pos = pygame.mouse.get_pos()
+                        self.tower_to_place.move(pos)
+
+                # place tower to position with right mouse button
+                if self.tower_to_place and event.type == pygame.MOUSEBUTTONDOWN and event.button == pygame.BUTTON_RIGHT:
                     pos = pygame.mouse.get_pos()
-                    self.selected_tower.move(pos)
-
-                if mouse_dragging and event.type == pygame.MOUSEBUTTONUP: # end dragging
-                    self.selected_tower = None
-                    mouse_dragging = False
+                    self.tower_to_place.move(pos)
+                    self.towers.append(self.tower_to_place)
+                    self.tower_to_place = None
+                    self.paused = False
 
             if not self.paused:
                 if tick % self.spawn_x_ticks == 0: # spawn
@@ -131,7 +148,17 @@ class Game:
                         moreEnemies = True
                         for i in range(len(self.current_wave_enemies)):
                             if self.current_wave_enemies[i] > 0:
-                                self.enemies.append(Enemy(self.enemies_types[i]))
+                                if self.enemies_types[i] == 'boss':
+                                    self.enemies.append(Enemy('tiny'))
+                                    self.enemies[-1].max_health = 400
+                                    self.enemies[-1].current_health = 400
+                                    self.enemies[-1].value = 300
+                                    self.enemies[-1].speed = 2.5
+                                    self.enemies[-1].height = 96
+                                    self.enemies[-1].width = 96
+                                    self.enemies[-1].y = 210
+                                else:
+                                    self.enemies.append(Enemy(self.enemies_types[i]))
                                 self.current_wave_enemies[i] -= 1
                                 break
                     else:
@@ -176,6 +203,14 @@ class Game:
 
         pygame.quit()
 
+    def draw_tower_ghost(self, screen, tower):
+        ''' Draw tower with 25% transparency '''
+        tower_image = pygame.image.load(tower.tower_images[tower.level - 1])
+        scaled_image = pygame.transform.scale(tower_image, (tower.width, tower.height))
+        scaled_image.set_alpha(64)
+        screen.blit(scaled_image, (tower.x - tower.width / 2, tower.y - tower.height / 2))
+        tower.draw_range_circle(screen)
+
     def draw(self):
         '''
         Draw all elements
@@ -189,6 +224,10 @@ class Game:
 
         for tower in self.towers:
             tower.draw(self.screen)
+
+        # draw tower to place (ghost)
+        if self.tower_to_place:
+            self.draw_tower_ghost(self.screen, self.tower_to_place)
 
         # draw money, lives buy menu
         self.screen.blit(star_image, (self.width * 0.9, self.height * 0.10))
@@ -206,6 +245,18 @@ class Game:
 
         # draw add tower menu
         self.new_towers_menu.draw(self.screen)
+
+        # draw notification
+        if self.notification_text:
+            current_time = pygame.time.get_ticks()
+            if current_time - self.notification_time < self.notification_duration:
+                alpha = 255 - ((current_time - self.notification_time) / self.notification_duration) * 255
+                notification_surface = self.notification_font.render(self.notification_text, False, pygame.Color('red'))
+                notification_surface.set_alpha(alpha)
+                text_rect = notification_surface.get_rect(center=(self.width / 2, self.height / 2))
+                self.screen.blit(notification_surface, text_rect)
+            else:
+                self.notification_text = None
 
         if self.win_or_lose != 0:
             if self.win_or_lose == 1:
