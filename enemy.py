@@ -8,12 +8,19 @@ class Enemy(pygame.sprite.Sprite):
     Moves, draws enemy
     '''
     STEP = 5
-    def __init__(self, name):
+    def __init__(self, name, is_elite=False):
         super(Enemy, self).__init__()
         self.name = name
+        
+        # Set stats based on enemy type
         self.max_health = 20
         self.current_health = self.max_health
         self.value = 20
+        
+        if is_elite:
+            self.max_health *= 20  # 20x health
+            self.current_health = self.max_health
+            self.value = 300  # Drop 300 gold
 
         self.x = -100
         self.y = 228
@@ -37,6 +44,15 @@ class Enemy(pygame.sprite.Sprite):
         image = pygame.image.load(url)
         if not self.moving_right:
             image = pygame.transform.flip(image, True, False)
+        
+        # Change color for elite enemies
+        if self.name == 'elite':
+            image = image.convert_alpha()
+            # Create a red overlay
+            overlay = pygame.Surface(image.get_size(), pygame.SRCALPHA)
+            overlay.fill((255, 0, 0, 100))  # Red with 100 alpha
+            image.blit(overlay, (0, 0))
+        
         screen.blit(pygame.transform.scale(image, (self.width, self.height)),
                                                                    (self.x - self.width / 2 , self.y - self.height / 2))
 
@@ -50,6 +66,8 @@ class Enemy(pygame.sprite.Sprite):
         ''' Calls move, triggered only if game is not paused'''
         if self.path_position < len(self.path):
             speed = 5
+            if self.name == 'elite':
+                speed = 2.5  # Slower speed for elite enemies
             current_pos = pygame.math.Vector2(self.x, self.y)
             next_pos = self.path[self.path_position]
             next_pos_vector = pygame.math.Vector2(next_pos)
@@ -81,6 +99,10 @@ class Enemy(pygame.sprite.Sprite):
 
     def prepare_images(self):
         images = []
+        # Elite enemies use the same images as tiny enemies but with different color
+        enemy_type = self.name
+        if enemy_type == 'elite':
+            enemy_type = 'tiny'
         for i in range(10):
-            images.append(os.path.join("game_assets", "enemies", self.name, "1_enemies_1_WALK_{:03d}.png".format(i)))
+            images.append(os.path.join("game_assets", "enemies", enemy_type, "1_enemies_1_WALK_{:03d}.png".format(i)))
         return images

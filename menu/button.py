@@ -74,16 +74,25 @@ class DestroyButton(UpgradeButton):
         tower.sell()
 
 class AddArcherTowerButton(Button):
+    def __init__(self, img, pos):
+        super(AddArcherTowerButton, self).__init__(img, pos)
+        self.cost = 100
 
     def action(self, game_instance):
         return tower.ArcherTower(game_instance)
 
 class AddArcherLongTowerButton(Button):
+    def __init__(self, img, pos):
+        super(AddArcherLongTowerButton, self).__init__(img, pos)
+        self.cost = 200
 
     def action(self, game_instance):
         return tower.ArcherLongTower(game_instance)
 
 class AddBoltTowerButton(Button):
+    def __init__(self, img, pos):
+        super(AddBoltTowerButton, self).__init__(img, pos)
+        self.cost = 300
 
     def action(self, game_instance):
         return tower.BoltTower(game_instance)
