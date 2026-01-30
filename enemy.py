@@ -3,10 +3,6 @@ import pygame
 import os
 
 class Enemy(pygame.sprite.Sprite):
-    '''
-    Abstract class for enemy.
-    Moves, draws enemy
-    '''
     STEP = 5
     def __init__(self, name):
         super(Enemy, self).__init__()
@@ -14,16 +10,26 @@ class Enemy(pygame.sprite.Sprite):
         self.max_health = 20
         self.current_health = self.max_health
         self.value = 20
+        self.speed = 5
 
         self.x = -100
         self.y = 228
         self.height = 64
         self.width = 64
         self.animation_step = 0
-        self.path_position = 0  # initial path position
+        self.path_position = 0
         self.path = [(5, 228), (174, 229), (253, 280), (555, 276), (616, 204), (666, 70), (788, 69), (871, 260),
                      (1020, 317), (1046, 440), (984, 501), (725, 516), (666, 559), (141, 552), (90, 475), (66, 383),
                      (3, 339), (-100, 339)]
+
+        if name == 'boss':
+            self.max_health = 400
+            self.current_health = self.max_health
+            self.value = 300
+            self.speed = 3
+            self.height = 96
+            self.width = 96
+            self.name = 'tiny'
 
         self.surface = pygame.Surface((self.width, self.height))
         self.images = self.prepare_images()
@@ -47,25 +53,23 @@ class Enemy(pygame.sprite.Sprite):
         pygame.draw.rect(screen, pygame.Color('green'), current_health)
 
     def move(self):
-        ''' Calls move, triggered only if game is not paused'''
         if self.path_position < len(self.path):
-            speed = 5
             current_pos = pygame.math.Vector2(self.x, self.y)
             next_pos = self.path[self.path_position]
             next_pos_vector = pygame.math.Vector2(next_pos)
-            if next_pos_vector.distance_to(current_pos) <= speed:
+            if next_pos_vector.distance_to(current_pos) <= self.speed:
                 self.path_position += 1
-                if self.path_position < len(self.path): # returned out of picture
+                if self.path_position < len(self.path):
                     next_pos_vector = pygame.math.Vector2(self.path[self.path_position])
                     if next_pos_vector.x < current_pos.x:
                         self.moving_right = False
 
-            direction = (next_pos_vector - current_pos).normalize()  # get normalized vector from current to next pos
-            current_pos += speed * direction  # increment current position along the diretion vector
+            direction = (next_pos_vector - current_pos).normalize()
+            current_pos += self.speed * direction
 
             self.x, self.y = current_pos
 
-            self.animation_step = (self.animation_step + 1) % (len(self.images))  # animation 000 to 009
+            self.animation_step = (self.animation_step + 1) % (len(self.images))
 
     def hit(self, damage):
         self.current_health -= damage

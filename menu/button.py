@@ -76,14 +76,26 @@ class DestroyButton(UpgradeButton):
 class AddArcherTowerButton(Button):
 
     def action(self, game_instance):
-        return tower.ArcherTower(game_instance)
+        new_tower = tower.ArcherTower(game_instance)
+        if game_instance.money >= new_tower.cost:
+            game_instance.money -= new_tower.cost
+            return new_tower
+        return None
 
 class AddArcherLongTowerButton(Button):
 
     def action(self, game_instance):
-        return tower.ArcherLongTower(game_instance)
+        new_tower = tower.ArcherLongTower(game_instance)
+        if game_instance.money >= new_tower.cost:
+            game_instance.money -= new_tower.cost
+            return new_tower
+        return None
 
 class AddBoltTowerButton(Button):
 
     def action(self, game_instance):
-        return tower.BoltTower(game_instance)
+        new_tower = tower.BoltTower(game_instance)
+        if game_instance.money >= new_tower.cost:
+            game_instance.money -= new_tower.cost
+            return new_tower
+        return None
