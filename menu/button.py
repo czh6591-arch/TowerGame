@@ -33,6 +33,10 @@ class Button():
         '''Called when new positione need to be set before drawing. (Because of offsets, or not enough screen etc.'''
         self.x, self.y = pos[0], pos[1]
 
+    def get_cost(self):
+        '''Return the cost of this tower, to be overridden by subclasses'''
+        return 0
+
 class PlayPauseButton(Button):
     ''' Display Play/Pause button and check if mouse clicked '''
     def __init__(self, play_img, pause_img, pos):
@@ -75,15 +79,24 @@ class DestroyButton(UpgradeButton):
 
 class AddArcherTowerButton(Button):
 
+    def get_cost(self):
+        return 100
+
     def action(self, game_instance):
         return tower.ArcherTower(game_instance)
 
 class AddArcherLongTowerButton(Button):
 
+    def get_cost(self):
+        return 200
+
     def action(self, game_instance):
         return tower.ArcherLongTower(game_instance)
 
 class AddBoltTowerButton(Button):
+
+    def get_cost(self):
+        return 300
 
     def action(self, game_instance):
         return tower.BoltTower(game_instance)
