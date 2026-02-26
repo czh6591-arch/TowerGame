@@ -74,16 +74,28 @@ class DestroyButton(UpgradeButton):
         tower.sell()
 
 class AddArcherTowerButton(Button):
+    price = 100
 
     def action(self, game_instance):
-        return tower.ArcherTower(game_instance)
+        if game_instance.money >= self.price:
+            game_instance.money -= self.price
+            return tower.ArcherTower(game_instance)
+        return None
 
 class AddArcherLongTowerButton(Button):
+    price = 200
 
     def action(self, game_instance):
-        return tower.ArcherLongTower(game_instance)
+        if game_instance.money >= self.price:
+            game_instance.money -= self.price
+            return tower.ArcherLongTower(game_instance)
+        return None
 
 class AddBoltTowerButton(Button):
+    price = 300
 
     def action(self, game_instance):
-        return tower.BoltTower(game_instance)
+        if game_instance.money >= self.price:
+            game_instance.money -= self.price
+            return tower.BoltTower(game_instance)
+        return None
