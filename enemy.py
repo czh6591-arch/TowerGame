@@ -84,3 +84,40 @@ class Enemy(pygame.sprite.Sprite):
         for i in range(10):
             images.append(os.path.join("game_assets", "enemies", self.name, "1_enemies_1_WALK_{:03d}.png".format(i)))
         return images
+
+
+class EliteEnemy(Enemy):
+    '''
+    Elite enemy with high health, slow speed, and high gold drop
+    '''
+    STEP = 2  # Slower movement speed
+    
+    def __init__(self):
+        super(EliteEnemy, self).__init__('tiny')  # Use tiny images since elite folder doesn't exist
+        self.max_health = 400  # 20x base enemy health (20 * 20)
+        self.current_health = self.max_health
+        self.value = 300  # 300 gold drop
+        # Make the elite enemy bigger to distinguish it
+        self.height = 96
+        self.width = 96
+    
+    def move(self):
+        ''' Calls move, triggered only if game is not paused'''
+        if self.path_position < len(self.path):
+            speed = 2  # Slower speed for elite
+            current_pos = pygame.math.Vector2(self.x, self.y)
+            next_pos = self.path[self.path_position]
+            next_pos_vector = pygame.math.Vector2(next_pos)
+            if next_pos_vector.distance_to(current_pos) <= speed:
+                self.path_position += 1
+                if self.path_position < len(self.path): # returned out of picture
+                    next_pos_vector = pygame.math.Vector2(self.path[self.path_position])
+                    if next_pos_vector.x < current_pos.x:
+                        self.moving_right = False
+
+            direction = (next_pos_vector - current_pos).normalize()  # get normalized vector from current to next pos
+            current_pos += speed * direction  # increment current position along the diretion vector
+
+            self.x, self.y = current_pos
+
+            self.animation_step = (self.animation_step + 1) % (len(self.images))  # animation 000 to 009

@@ -56,11 +56,10 @@ class TowerMenu(Menu):
         Used for upgrading and selling instance
     '''
     def __init__(self, pos, tower, tower_menu_image):
-        super(TowerMenu, self).__init__(pos)
+        super(TowerMenu, self).__init__(pos, tower_menu_image)
+        self.tower = tower
         self.buttons.append(button.UpgradeButton(upgrade_img, (self.x + 5, self.y + 5)))
         self.buttons.append(button.DestroyButton(destroy_img, (self.x + 5, self.y + 5)))
-
-        self.img = tower_menu_image
 
         self.update_size()
 
@@ -74,7 +73,7 @@ class TowerMenu(Menu):
         if self.y + self.offset + self.height > screen.get_height():
             self.y -= self.tower.height + self.height
 
-        super.draw(screen)
+        super().draw(screen)
 
 
 class NewTowersMenu(Menu):
