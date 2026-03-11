@@ -11,9 +11,23 @@ class Enemy(pygame.sprite.Sprite):
     def __init__(self, name):
         super(Enemy, self).__init__()
         self.name = name
-        self.max_health = 20
+        
+        # Base stats
+        self.base_health = 20
+        self.base_speed = 5
+        self.base_value = 20
+        
+        # Apply modifiers based on enemy type
+        if name == 'elite':
+            self.max_health = self.base_health * 20  # 20倍血量
+            self.speed = self.base_speed * 0.5  # 移速减半
+            self.value = 300  # 击败后掉落300金币
+        else:
+            self.max_health = self.base_health
+            self.speed = self.base_speed
+            self.value = self.base_value
+            
         self.current_health = self.max_health
-        self.value = 20
 
         self.x = -100
         self.y = 228
@@ -49,11 +63,10 @@ class Enemy(pygame.sprite.Sprite):
     def move(self):
         ''' Calls move, triggered only if game is not paused'''
         if self.path_position < len(self.path):
-            speed = 5
             current_pos = pygame.math.Vector2(self.x, self.y)
             next_pos = self.path[self.path_position]
             next_pos_vector = pygame.math.Vector2(next_pos)
-            if next_pos_vector.distance_to(current_pos) <= speed:
+            if next_pos_vector.distance_to(current_pos) <= self.speed:
                 self.path_position += 1
                 if self.path_position < len(self.path): # returned out of picture
                     next_pos_vector = pygame.math.Vector2(self.path[self.path_position])
@@ -61,7 +74,7 @@ class Enemy(pygame.sprite.Sprite):
                         self.moving_right = False
 
             direction = (next_pos_vector - current_pos).normalize()  # get normalized vector from current to next pos
-            current_pos += speed * direction  # increment current position along the diretion vector
+            current_pos += self.speed * direction  # increment current position along the diretion vector
 
             self.x, self.y = current_pos
 
@@ -81,6 +94,7 @@ class Enemy(pygame.sprite.Sprite):
 
     def prepare_images(self):
         images = []
+        # Use tiny images for all enemy types since elite images don't exist
         for i in range(10):
-            images.append(os.path.join("game_assets", "enemies", self.name, "1_enemies_1_WALK_{:03d}.png".format(i)))
+            images.append(os.path.join("game_assets", "enemies", "tiny", "1_enemies_1_WALK_{:03d}.png".format(i)))
         return images
