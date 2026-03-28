@@ -68,6 +68,11 @@ class Game:
 
         self.new_towers_menu = menu.NewTowersMenu((self.width * 0.92, self.height * 0.68), tower_menu_image)
         self.win_or_lose = 0 # -1 lose, 0 running, 1 win
+        
+        # 炮塔放置预览相关
+        self.placing_tower = None  # 当前正在放置的炮塔类型
+        self.is_placing = False    # 是否正在放置模式
+        self.mouse_pos = (0, 0)    # 当前鼠标位置
 
     def run(self):
         tick = 1
@@ -113,13 +118,22 @@ class Game:
 
                      # handle new tower menu
                     if self.new_towers_menu:
-                         new_tower = self.new_towers_menu.item_clicked(pos)
-                         if new_tower:
-                             self.towers.append(new_tower.action(self)) # initialize new tower, inject game instance
+                         new_tower_btn = self.new_towers_menu.item_clicked(pos)
+                         if new_tower_btn:
+                             # 先检查金币是否足够
+                             temp_tower = new_tower_btn.action(self)
+                             if self.money >= temp_tower.cost:
+                                 self.money -= temp_tower.cost
+                                 self.placing_tower = new_tower_btn
+                                 self.is_placing = True
+                             else:
+                                 # 显示金币不足提示
+                                 pass
 
-                if event.type == pygame.MOUSEMOTION and mouse_dragging and self.paused: # move tower only if paused
-                    pos = pygame.mouse.get_pos()
-                    self.selected_tower.move(pos)
+                if event.type == pygame.MOUSEMOTION:
+                    self.mouse_pos = pygame.mouse.get_pos()
+                    if mouse_dragging and self.paused: # move tower only if paused
+                        self.selected_tower.move(self.mouse_pos)
 
                 if mouse_dragging and event.type == pygame.MOUSEBUTTONUP: # end dragging
                     self.selected_tower = None
