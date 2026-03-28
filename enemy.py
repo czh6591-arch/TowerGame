@@ -8,12 +8,21 @@ class Enemy(pygame.sprite.Sprite):
     Moves, draws enemy
     '''
     STEP = 5
-    def __init__(self, name):
+    def __init__(self, name, is_elite=False):
         super(Enemy, self).__init__()
         self.name = name
-        self.max_health = 20
+        self.is_elite = is_elite
+        
+        if is_elite:
+            self.max_health = 20 * 20
+            self.value = 300
+            self.speed = 3
+        else:
+            self.max_health = 20
+            self.value = 20
+            self.speed = 5
+            
         self.current_health = self.max_health
-        self.value = 20
 
         self.x = -100
         self.y = 228
@@ -34,7 +43,13 @@ class Enemy(pygame.sprite.Sprite):
         ''' Draws surface '''
         #self.surface.fill((50, 50, 50))
         url = self.images[self.animation_step]
-        image = pygame.image.load(url)
+        image = pygame.image.load(url).convert_alpha()
+        
+        if self.is_elite:
+            color_image = pygame.Surface(image.get_size(), pygame.SRCALPHA)
+            color_image.fill((139, 0, 0, 255))
+            image.blit(color_image, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+            
         if not self.moving_right:
             image = pygame.transform.flip(image, True, False)
         screen.blit(pygame.transform.scale(image, (self.width, self.height)),
@@ -49,11 +64,10 @@ class Enemy(pygame.sprite.Sprite):
     def move(self):
         ''' Calls move, triggered only if game is not paused'''
         if self.path_position < len(self.path):
-            speed = 5
             current_pos = pygame.math.Vector2(self.x, self.y)
             next_pos = self.path[self.path_position]
             next_pos_vector = pygame.math.Vector2(next_pos)
-            if next_pos_vector.distance_to(current_pos) <= speed:
+            if next_pos_vector.distance_to(current_pos) <= self.speed:
                 self.path_position += 1
                 if self.path_position < len(self.path): # returned out of picture
                     next_pos_vector = pygame.math.Vector2(self.path[self.path_position])
@@ -61,7 +75,7 @@ class Enemy(pygame.sprite.Sprite):
                         self.moving_right = False
 
             direction = (next_pos_vector - current_pos).normalize()  # get normalized vector from current to next pos
-            current_pos += speed * direction  # increment current position along the diretion vector
+            current_pos += self.speed * direction  # increment current position along the diretion vector
 
             self.x, self.y = current_pos
 
