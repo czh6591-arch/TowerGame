@@ -77,13 +77,22 @@ class AddArcherTowerButton(Button):
 
     def action(self, game_instance):
         return tower.ArcherTower(game_instance)
+    
+    def get_tower_class(self):
+        return tower.ArcherTower
 
 class AddArcherLongTowerButton(Button):
 
     def action(self, game_instance):
         return tower.ArcherLongTower(game_instance)
+    
+    def get_tower_class(self):
+        return tower.ArcherLongTower
 
 class AddBoltTowerButton(Button):
 
     def action(self, game_instance):
         return tower.BoltTower(game_instance)
+    
+    def get_tower_class(self):
+        return tower.BoltTower
